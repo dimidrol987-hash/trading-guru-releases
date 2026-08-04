@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Trading Guru — настольный помощник трейдера: риск-калькулятор с ликвидацией, журнал с аналитикой, ИИ-наставник и разбор графиков, крипто-радар, дисциплина. 7 дней бесплатно.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Trading Guru — помощник трейдера">
+<meta property="og:description" content="Считает риск, ведёт журнал с живой аналитикой, разбирает сделки и графики голосом ИИ-наставника. Крипта и ММВБ. 7 дней бесплатно.">
+<title>Trading Guru — помощник трейдера</title>
+<style>
+  :root{
+    --ink:#0d1017; --surface:#151a23; --surface-2:#1b2230; --line:#28303e;
+    --text:#e7e9ee; --muted:#8b94a4; --faint:#5b6473;
+    --gold:#d9a441; --gold-bright:#f0c66b; --gold-soft:rgba(217,164,65,.10);
+    --profit:#4fb286; --loss:#d9685f;
+    --shadow:0 24px 60px rgba(0,0,0,.5);
+    --maxw:1080px;
+    --serif:Georgia,"Times New Roman",serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --mono:"SF Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --ink:#f4f6f9; --surface:#ffffff; --surface-2:#f0f3f7; --line:#e0e5ec;
+      --text:#171c25; --muted:#5a6472; --faint:#8b94a4;
+      --gold:#b47f22; --gold-bright:#c9942f; --gold-soft:rgba(180,127,34,.10);
+      --profit:#2f9468; --loss:#c8544b;
+      --shadow:0 20px 50px rgba(20,30,50,.12);
+    }
+  }
+  :root[data-theme="dark"]{
+    --ink:#0d1017; --surface:#151a23; --surface-2:#1b2230; --line:#28303e;
+    --text:#e7e9ee; --muted:#8b94a4; --faint:#5b6473;
+    --gold:#d9a441; --gold-bright:#f0c66b; --gold-soft:rgba(217,164,65,.10);
+    --profit:#4fb286; --loss:#d9685f; --shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+  :root[data-theme="light"]{
+    --ink:#f4f6f9; --surface:#ffffff; --surface-2:#f0f3f7; --line:#e0e5ec;
+    --text:#171c25; --muted:#5a6472; --faint:#8b94a4;
+    --gold:#b47f22; --gold-bright:#c9942f; --gold-soft:rgba(180,127,34,.10);
+    --profit:#2f9468; --loss:#c8544b; --shadow:0 20px 50px rgba(20,30,50,.12);
+  }
+
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ink);color:var(--text);font-family:var(--sans);
+    line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px}
+  a{color:inherit;text-decoration:none}
+  h1,h2,h3{font-family:var(--serif);font-weight:700;text-wrap:balance;letter-spacing:-.01em;margin:0}
+  .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);
+    font-variant-numeric:tabular-nums}
+  .muted{color:var(--muted)}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+  #chart{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:.5}
+  .hero-veil{position:absolute;inset:0;z-index:1;
+    background:radial-gradient(120% 90% at 70% -10%,transparent 0%,var(--ink) 72%),
+      linear-gradient(180deg,rgba(13,16,23,.2),var(--ink) 96%)}
+  @media (prefers-color-scheme: light){.hero-veil{background:radial-gradient(120% 90% at 70% -10%,transparent 0%,var(--ink) 72%),linear-gradient(180deg,rgba(244,246,249,.2),var(--ink) 96%)}}
+  :root[data-theme="light"] .hero-veil{background:radial-gradient(120% 90% at 70% -10%,transparent 0%,var(--ink) 72%),linear-gradient(180deg,rgba(244,246,249,.2),var(--ink) 96%)}
+  .hero-in{position:relative;z-index:2;padding:30px 0 76px}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:6px 0 46px;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .mark{width:38px;height:38px;flex:none}
+  .wordmark{font-family:var(--serif);font-weight:700;font-size:18px;letter-spacing:.02em}
+  .wordmark span{color:var(--gold)}
+  .nav{display:flex;gap:26px;font-size:14px}
+  .nav a{color:var(--muted);transition:color .15s}
+  .nav a:hover{color:var(--text)}
+  @media (max-width:680px){.nav{display:none}}
+
+  .trial-pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12.5px;
+    letter-spacing:.02em;color:var(--gold);background:var(--gold-soft);border:1px solid var(--gold);
+    border-radius:100px;padding:5px 14px;margin-bottom:24px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--profit);box-shadow:0 0 0 3px rgba(79,178,134,.2)}
+
+  h1.title{font-size:clamp(38px,6.4vw,68px);line-height:1.04;max-width:16ch}
+  h1.title em{font-style:normal;color:var(--gold)}
+  .sub{font-size:clamp(16px,2.1vw,20px);color:var(--muted);max-width:52ch;margin:22px 0 0;line-height:1.55}
+
+  .cta-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px}
+  .btn{display:inline-flex;align-items:center;gap:9px;font-size:15px;font-weight:600;font-family:var(--sans);
+    border-radius:12px;padding:14px 24px;cursor:pointer;border:1px solid transparent;transition:transform .12s,box-shadow .2s,background .2s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-gold{background:linear-gradient(180deg,var(--gold-bright),var(--gold));color:#1a1204;
+    box-shadow:0 10px 30px rgba(217,164,65,.28)}
+  .btn-gold:hover{box-shadow:0 16px 40px rgba(217,164,65,.4)}
+  .btn-ghost{background:transparent;border-color:var(--line);color:var(--text)}
+  .btn-ghost:hover{border-color:var(--gold);background:var(--gold-soft)}
+  .btn small{font-family:var(--mono);font-size:11px;color:inherit;opacity:.7;font-weight:400}
+
+  .under{margin-top:16px;font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.02em}
+
+  /* ---------- strip of live stats ---------- */
+  .ticker{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surface)}
+  .ticker-in{display:flex;flex-wrap:wrap;gap:0;max-width:var(--maxw);margin:0 auto}
+  .stat{flex:1 1 190px;padding:20px 22px;border-right:1px solid var(--line)}
+  .stat:last-child{border-right:0}
+  .stat .n{font-family:var(--mono);font-size:23px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .stat .l{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .stat .n.g{color:var(--gold)}
+
+  /* ---------- sections ---------- */
+  section{padding:78px 0}
+  .sec-head{max-width:60ch;margin-bottom:40px}
+  .sec-head h2{font-size:clamp(26px,3.6vw,38px);line-height:1.1;margin:12px 0 0}
+  .sec-head p{color:var(--muted);font-size:16px;margin:14px 0 0}
+
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  @media (max-width:760px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px 24px 26px;position:relative;
+    transition:border-color .2s,transform .2s}
+  .card:hover{border-color:var(--gold);transform:translateY(-3px)}
+  .card .no{font-family:var(--mono);font-size:12px;color:var(--gold);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+  .card h3{font-size:20px;margin:12px 0 8px}
+  .card p{color:var(--muted);font-size:14.5px;margin:0;line-height:1.55}
+  .card ul{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+  .card li{position:relative;padding-left:18px;font-size:13.5px;color:var(--muted)}
+  .card li::before{content:"";position:absolute;left:0;top:9px;width:6px;height:6px;border-radius:2px;background:var(--gold)}
+
+  /* ---------- tariffs ---------- */
+  .tariffs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}
+  @media (max-width:760px){.tariffs{grid-template-columns:1fr}}
+  .plan{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:28px 26px;display:flex;flex-direction:column}
+  .plan.feat{border-color:var(--gold);background:linear-gradient(180deg,var(--gold-soft),var(--surface));box-shadow:var(--shadow)}
+  .plan .tag{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .plan.feat .tag{color:var(--gold)}
+  .plan .price{font-family:var(--serif);font-size:40px;font-weight:700;margin:14px 0 2px;letter-spacing:-.01em;
+    font-variant-numeric:tabular-nums}
+  .plan .price .cur{font-size:22px;color:var(--muted);margin-left:4px}
+  .plan .per{font-size:13px;color:var(--muted);margin-bottom:18px}
+  .plan ul{list-style:none;margin:0 0 22px;padding:0;display:flex;flex-direction:column;gap:9px;flex:1}
+  .plan li{font-size:14px;padding-left:24px;position:relative;color:var(--text)}
+  .plan li::before{content:"✓";position:absolute;left:0;top:0;color:var(--profit);font-weight:700}
+  .plan .btn{justify-content:center;width:100%}
+
+  /* ---------- steps ---------- */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s}
+  @media (max-width:760px){.steps{grid-template-columns:1fr}}
+  .step{position:relative;padding:26px 22px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+  .step .k{font-family:var(--mono);font-size:13px;color:var(--gold);font-variant-numeric:tabular-nums}
+  .step h3{font-size:18px;margin:10px 0 8px}
+  .step p{color:var(--muted);font-size:14px;margin:0}
+
+  .note{margin-top:36px;background:var(--surface-2);border:1px solid var(--line);border-left:3px solid var(--gold);
+    border-radius:12px;padding:18px 20px;font-size:14px;color:var(--muted);max-width:70ch}
+  .note b{color:var(--text)}
+
+  /* ---------- final cta ---------- */
+  .final{text-align:center;background:
+    radial-gradient(90% 120% at 50% 0%,var(--gold-soft),transparent 60%);border-top:1px solid var(--line)}
+  .final h2{font-size:clamp(28px,4vw,42px);max-width:20ch;margin:0 auto}
+  .final p{color:var(--muted);max-width:48ch;margin:18px auto 30px}
+  .final .cta-row{justify-content:center}
+
+  footer{border-top:1px solid var(--line);padding:36px 0;color:var(--faint);font-size:13px}
+  .foot-in{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+  footer a{color:var(--muted)}
+  footer a:hover{color:var(--gold)}
+  .mono{font-family:var(--mono)}
+
+  @media (prefers-reduced-motion: reduce){
+    #chart{display:none}
+    .btn:hover,.card:hover{transform:none}
+    .reveal{opacity:1 !important;transform:none !important}
+  }
+  .reveal{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div class="hero">
+  <canvas id="chart" aria-hidden="true"></canvas>
+  <div class="hero-veil"></div>
+  <div class="hero-in wrap">
+    <div class="topbar">
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="20" cy="20" r="18" fill="none" stroke="var(--gold)" stroke-width="2"/>
+          <circle cx="20" cy="20" r="11" fill="none" stroke="var(--gold)" stroke-width="2" opacity=".55"/>
+          <circle cx="20" cy="20" r="3.6" fill="var(--gold)"/>
+        </svg>
+        <span class="wordmark">TRADING <span>GURU</span></span>
+      </div>
+      <nav class="nav" aria-label="Разделы">
+        <a href="#features">Возможности</a>
+        <a href="#tariffs">Тарифы</a>
+        <a href="#start">Как начать</a>
+      </nav>
+    </div>
+
+    <div class="trial-pill"><span class="dot"></span>7 дней бесплатно · все функции открыты</div>
+    <h1 class="title">Дисциплина важнее <em>точки входа</em></h1>
+    <p class="sub">Настольный помощник трейдера: считает риск и цену ликвидации, ведёт журнал
+      с живой аналитикой, разбирает сделки и графики голосом ИИ-наставника и держит тебя в правилах.
+      Крипта и ММВБ. Работает офлайн.</p>
+
+    <div class="cta-row">
+      <a class="btn btn-gold" href="https://github.com/dimidrol987-hash/trading-guru-releases/releases/latest" target="_blank" rel="noopener">
+        Скачать для Windows <small>7 дней бесплатно</small>
+      </a>
+      <a class="btn btn-ghost" href="https://t.me/DDDiMiDRoLLL" target="_blank" rel="noopener">Купить ключ · Telegram</a>
+    </div>
+    <div class="under">Windows 10/11 · установщик ~75 МБ · без регистрации</div>
+  </div>
+</div>
+
+<div class="ticker">
+  <div class="ticker-in">
+    <div class="stat"><div class="n g">1–2%</div><div class="l">риск на сделку — считает за тебя</div></div>
+    <div class="stat"><div class="n">R:R ≥ 3</div><div class="l">проверка качества каждой сделки</div></div>
+    <div class="stat"><div class="n g">7×24</div><div class="l">крипто-радар всего рынка фьючерсов</div></div>
+    <div class="stat"><div class="n">2 ПК</div><div class="l">синхронизация базы через облако</div></div>
+  </div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Что внутри</div>
+      <h2>Инструменты, которые обычно раскиданы по десятку сервисов — в одном окне</h2>
+      <p>Каждый модуль сделан под реальную работу трейдера, а не для галочки. Ниже — главное.</p>
+    </div>
+    <div class="grid">
+      <div class="card reveal">
+        <div class="no">01 · Риск</div>
+        <h3>Калькулятор риска и ликвидации</h3>
+        <p>Размер позиции от твоего риска, R:R, безубыток и комиссии. Для крипто-фьючерсов — цена ликвидации и предупреждение, если стоп стоит за ней.</p>
+      </div>
+      <div class="card reveal">
+        <div class="no">02 · Журнал</div>
+        <h3>Журнал с живой аналитикой</h3>
+        <p>Импорт сделок с биржи, чистый P&amp;L. Аналитика уровня платных сервисов:</p>
+        <ul>
+          <li>Тепловая карта «когда ты в плюсе» — день × час</li>
+          <li>Автотеги сетапов: какой приносит деньги, какой сливает</li>
+          <li>MFE/MAE — куда ходила цена, пока ты был в сделке</li>
+          <li>Детектор утечек и «что если бы» соблюдал дисциплину</li>
+        </ul>
+      </div>
+      <div class="card reveal">
+        <div class="no">03 · ИИ</div>
+        <h3>ИИ-наставник и разбор графика</h3>
+        <p>Разбирает твои сделки и отвечает на вопросы по твоей статистике голосом наставника. Пришли скриншот графика — подскажет тренд, уровни и где логичный вход.</p>
+      </div>
+      <div class="card reveal">
+        <div class="no">04 · Рынок</div>
+        <h3>Крипто-радар и скринер аномалий</h3>
+        <p>Сканирует все бессрочные фьючерсы разом: фандинг, открытый интерес, объём. Сам подсвечивает монеты с необычным поведением прямо сейчас — куда смотреть.</p>
+      </div>
+      <div class="card reveal">
+        <div class="no">05 · Дисциплина</div>
+        <h3>Готовность, чек-листы и антитильт</h3>
+        <p>Оценка состояния перед сессией, ритуал перед входом, стоп-день и пауза после серии убытков. Программа не даёт отыгрываться на эмоциях.</p>
+      </div>
+      <div class="card reveal">
+        <div class="no">06 · Обучение</div>
+        <h3>Наставничество и синхронизация</h3>
+        <p>Наставник видит твою торговлю, ставит домашние задания, разбирает графики и общается в чате. Работай на двух компьютерах — база сливается через облако.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tariffs" style="background:var(--surface-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Цена</div>
+      <h2>Сначала попробуй, потом плати</h2>
+      <p>7 дней все функции открыты без ограничений. Понравилось — берёшь ключ. Одна покупка, без подписок-ловушек.</p>
+    </div>
+    <div class="tariffs">
+      <div class="plan reveal">
+        <div class="tag">Пробный период</div>
+        <div class="price">0<span class="cur">₽</span></div>
+        <div class="per">7 дней, всё включено</div>
+        <ul>
+          <li>Все функции без ограничений</li>
+          <li>Без регистрации и карты</li>
+          <li>Данные остаются у тебя</li>
+        </ul>
+        <a class="btn btn-ghost" href="https://github.com/dimidrol987-hash/trading-guru-releases/releases/latest" target="_blank" rel="noopener">Скачать бесплатно</a>
+      </div>
+      <div class="plan feat reveal">
+        <div class="tag">★ Выгоднее всего</div>
+        <div class="price">9 900<span class="cur">₽</span></div>
+        <div class="per">Навсегда, одна оплата</div>
+        <ul>
+          <li>Полный доступ без срока</li>
+          <li>Все будущие обновления</li>
+          <li>Автообновление у тебя и учеников</li>
+          <li>1 ключ = 1 компьютер (можно сбросить)</li>
+        </ul>
+        <a class="btn btn-gold" href="https://t.me/DDDiMiDRoLLL" target="_blank" rel="noopener">Купить ключ</a>
+      </div>
+      <div class="plan reveal">
+        <div class="tag">Подписка</div>
+        <div class="price">4 900<span class="cur">₽</span></div>
+        <div class="per">На год</div>
+        <ul>
+          <li>Полный доступ на 12 месяцев</li>
+          <li>Все обновления в течение года</li>
+          <li>Хороший старт, если пробуешь</li>
+        </ul>
+        <a class="btn btn-ghost" href="https://t.me/DDDiMiDRoLLL" target="_blank" rel="noopener">Купить на год</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="start">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Как начать</div>
+      <h2>Три шага — и ты торгуешь по правилам</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="k">Шаг 01</div>
+        <h3>Скачай и установи</h3>
+        <p>Кнопка выше ведёт на страницу загрузки. Скачай установщик и запусти — обычная программа для Windows.</p>
+      </div>
+      <div class="step reveal">
+        <div class="k">Шаг 02</div>
+        <h3>Пользуйся 7 дней бесплатно</h3>
+        <p>Все функции открыты сразу. Заведи депозит, посчитай первую сделку, подключи журнал и коуча.</p>
+      </div>
+      <div class="step reveal">
+        <div class="k">Шаг 03</div>
+        <h3>Получи ключ</h3>
+        <p>Понравилось — напиши в Telegram, оплати и получи ключ. Введёшь его в программе — полная версия откроется навсегда.</p>
+      </div>
+    </div>
+    <div class="note reveal">
+      <b>При первой установке Windows покажет синее окно SmartScreen</b> — установщик без платной подписи, это нормально.
+      Нажми «Подробнее» → «Выполнить в любом случае». Программа считает всё офлайн; интернет нужен только для графиков, котировок и облака.
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <div class="reveal">
+      <h2>Перестань сливать на эмоциях. Начни вести себя как профи.</h2>
+      <p>Скачай, попробуй неделю бесплатно и реши сам. Ничего не потеряешь.</p>
+      <div class="cta-row">
+        <a class="btn btn-gold" href="https://github.com/dimidrol987-hash/trading-guru-releases/releases/latest" target="_blank" rel="noopener">Скачать Trading Guru</a>
+        <a class="btn btn-ghost" href="https://t.me/DDDiMiDRoLLL" target="_blank" rel="noopener">Задать вопрос в Telegram</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-in">
+    <div><span class="wordmark" style="font-size:16px">TRADING <span>GURU</span></span> <span class="muted" style="margin-left:10px">помощник трейдера</span></div>
+    <div class="mono">По вопросам покупки — <a href="https://t.me/DDDiMiDRoLLL" target="_blank" rel="noopener">@DDDiMiDRoLLL</a></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // свечная анимация в герое — тихий фон
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cv = document.getElementById('chart');
+  if(!cv || reduce) return;
+  var ctx = cv.getContext('2d'), W=0, H=0, dpr=Math.min(2, window.devicePixelRatio||1);
+  var candles=[], price=100, t=0;
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+  function resize(){
+    var r = cv.getBoundingClientRect(); W=r.width; H=r.height;
+    cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    var need = Math.ceil(W/16)+2;
+    while(candles.length < need) pushCandle();
+    while(candles.length > need) candles.shift();
+  }
+  function pushCandle(){
+    var drift=(Math.random()-0.46)*2.4;
+    var o=price, c=price+drift+(Math.random()-0.5)*1.6;
+    var hi=Math.max(o,c)+Math.random()*1.6, lo=Math.min(o,c)-Math.random()*1.6;
+    price=c; candles.push({o:o,c:c,h:hi,l:lo});
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    var lo=1e9, hi=-1e9;
+    candles.forEach(function(k){ if(k.l<lo)lo=k.l; if(k.h>hi)hi=k.h; });
+    var pad=(hi-lo)*0.12+1; lo-=pad; hi+=pad; var rng=hi-lo||1;
+    var cw=16, bw=8;
+    var up=css('--profit')||'#4fb286', dn=css('--loss')||'#d9685f';
+    var baseX = W - candles.length*cw + (t%cw)*-1;
+    for(var i=0;i<candles.length;i++){
+      var k=candles[i], x=baseX + i*cw + cw/2;
+      var yO=H-(k.o-lo)/rng*H, yC=H-(k.c-lo)/rng*H, yH=H-(k.h-lo)/rng*H, yL=H-(k.l-lo)/rng*H;
+      var col = k.c>=k.o ? up : dn;
+      ctx.globalAlpha=0.55; ctx.strokeStyle=col; ctx.lineWidth=1.4;
+      ctx.beginPath(); ctx.moveTo(x,yH); ctx.lineTo(x,yL); ctx.stroke();
+      ctx.fillStyle=col;
+      var top=Math.min(yO,yC), bh=Math.max(1.5,Math.abs(yC-yO));
+      ctx.fillRect(x-bw/2, top, bw, bh);
+    }
+    ctx.globalAlpha=1;
+  }
+  resize(); window.addEventListener('resize', resize);
+  draw();
+  // новая свеча раз в ~1.5с: сдвигаем ленту влево и дорисовываем
+  setInterval(function(){ candles.shift(); pushCandle(); draw(); }, 1500);
+
+  // reveal on scroll
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  },{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
+})();
+</script>
+</body>
+</html>
